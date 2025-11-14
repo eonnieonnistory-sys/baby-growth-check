@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <title>เช็คเกณฑ์ น้ำหนัก-ส่วนสูงเด็กไทย</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #ffe9f2;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+      padding: 24px 24px 28px;
+      max-width: 420px;
+      width: 100%;
+    }
+    h1 {
+      font-size: 1.4rem;
+      margin: 0 0 4px;
+      text-align: center;
+    }
+    .subtitle {
+      text-align: center;
+      font-size: 0.9rem;
+      color: #777;
+      margin-bottom: 20px;
+    }
+    label {
+      font-size: 0.9rem;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .field { margin-bottom: 14px; }
+    select, input[type="number"] {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      font-size: 0.95rem;
+      box-sizing: border-box;
+    }
+    .radio-group {
+      display: flex;
+      gap: 16px;
+      font-size: 0.95rem;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg,#ff88b9,#ff6f96);
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .result {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #fff7fb;
+      border: 1px solid #ffd1ea;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+    .result strong { color: #d81b60; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <h1>เช็คเกณฑ์ น้ำหนัก-ส่วนสูงเด็กไทย</h1>
+  <div class="subtitle">อ้างอิงตามตารางมาตรฐาน (แรกเกิด–6 ขวบ)</div>
+
+  <div class="field">
+    <label>เพศ</label>
+    <div class="radio-group">
+      <label><input type="radio" name="sex" value="boy" checked> เพศชาย</label>
+      <label><input type="radio" name="sex" value="girl"> เพศหญิง</label>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="age">อายุ</label>
+    <select id="age">
+      <option value="0m">แรกเกิด</option>
+      <option value="1m">1 เดือน</option>
+      <option value="2m">2 เดือน</option>
+      <option value="3m">3 เดือน</option>
+      <option value="4m">4 เดือน</option>
+      <option value="5m">5 เดือน</option>
+      <option value="6m">6 เดือน</option>
+      <option value="7m">7 เดือน</option>
+      <option value="8m">8 เดือน</option>
+      <option value="9m">9 เดือน</option>
+      <option value="10m">10 เดือน</option>
+      <option value="11m">11 เดือน</option>
+      <option value="12m">12 เดือน / 1 ขวบ</option>
+      <option value="1y">1 ขวบ</option>
+      <option value="2y">2 ขวบ</option>
+      <option value="3y">3 ขวบ</option>
+      <option value="4y">4 ขวบ</option>
+      <option value="5y">5 ขวบ</option>
+      <option value="6y">6 ขวบ</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="weight">น้ำหนัก (กิโลกรัม)</label>
+    <input id="weight" type="number" step="0.1" min="0">
+  </div>
+
+  <div class="field">
+    <label for="height">ส่วนสูง (เซนติเมตร)</label>
+    <input id="height" type="number" step="0.1" min="0">
+  </div>
+
+  <button onclick="checkGrowth()">เช็คเกณฑ์</button>
+
+  <div id="result" class="result" style="display:none;"></div>
+</div>
+
+<script>
+  const standards = {
+    boy: {
+      "0m":{w:[2.80,3.90],h:[47.60,53.10]},
+      "1m":{w:[3.40,4.70],h:[50.40,56.20]},
+      "2m":{w:[4.20,5.50],h:[53.20,59.10]},
+      "3m":{w:[4.80,6.40],h:[55.70,61.90]},
+      "4m":{w:[5.30,7.10],h:[58.10,64.60]},
+      "5m":{w:[5.80,7.80],h:[60.40,67.10]},
+      "6m":{w:[6.30,8.80],h:[62.40,69.30]},
+      "7m":{w:[6.80,9.00],h:[64.20,71.30]},
+      "8m":{w:[7.20,9.50],h:[65.90,73.20]},
+      "9m":{w:[7.60,9.90],h:[67.40,75.00]},
+      "10m":{w:[7.90,10.30],h:[68.90,76.70]},
+      "11m":{w:[8.10,10.60],h:[70.20,78.20]},
+      "12m":{w:[8.30,11.00],h:[71.50,79.70]},
+      "1y":{w:[8.30,11.00],h:[71.50,79.70]},
+      "2y":{w:[10.50,14.00],h:[82.50,91.50]},
+      "3y":{w:[12.10,17.20],h:[89.40,100.80]},
+      "4y":{w:[13.60,19.90],h:[95.50,108.20]},
+      "5y":{w:[15.00,22.00],h:[102.00,115.10]},
+      "6y":{w:[16.60,25.40],h:[107.20,121.30]}
+    },
+    girl: {
+      "0m":{w:[2.70,3.70],h:[46.80,52.90]},
+      "1m":{w:[3.30,4.40],h:[49.40,56.00]},
+      "2m":{w:[3.80,5.20],h:[52.00,59.00]},
+      "3m":{w:[4.40,6.00],h:[54.40,61.80]},
+      "4m":{w:[4.90,6.70],h:[56.80,64.50]},
+      "5m":{w:[5.30,7.30],h:[58.90,66.90]},
+      "6m":{w:[5.80,7.90],h:[60.90,69.10]},
+      "7m":{w:[6.20,8.50],h:[62.60,71.10]},
+      "8m":{w:[6.60,9.00],h:[64.20,72.80]},
+      "9m":{w:[6.90,9.30],h:[65.50,74.50]},
+      "10m":{w:[7.20,9.80],h:[66.70,76.10]},
+      "11m":{w:[7.50,10.20],h:[67.70,78.60]},
+      "12m":{w:[7.70,10.50],h:[68.80,78.90]},
+      "1y":{w:[7.70,10.50],h:[68.80,78.90]},
+      "2y":{w:[9.70,13.70],h:[80.00,89.90]},
+      "3y":{w:[11.50,16.90],h:[88.70,99.20]},
+      "4y":{w:[13.00,19.20],h:[95.00,106.90]},
+      "5y":{w:[14.00,21.70],h:[101.10,113.90]},
+      "6y":{w:[16.20,24.70],h:[107.40,120.80]}
+    }
+  };
+
+  function getStatus(value, range) {
+    if (value < range[0]) return "ต่ำกว่าเกณฑ์";
+    if (value > range[1]) return "มากกว่าเกณฑ์";
+    return "อยู่ในเกณฑ์";
+  }
+
+  function checkGrowth() {
+    const sex = document.querySelector('input[name="sex"]:checked').value;
+    const ageKey = document.getElementById('age').value;
+    const w = parseFloat(document.getElementById('weight').value);
+    const h = parseFloat(document.getElementById('height').value);
+    const resultEl = document.getElementById('result');
+
+    if (isNaN(w) || isNaN(h)) {
+      resultEl.style.display = 'block';
+      resultEl.innerHTML = "กรุณากรอกน้ำหนักและส่วนสูงให้ครบก่อนนะคะ";
+      return;
+    }
+
+    const std = standards[sex][ageKey];
+    if (!std) {
+      resultEl.style.display = 'block';
+      resultEl.innerHTML = "ยังไม่พบเกณฑ์สำหรับช่วงอายุนี้ค่ะ";
+      return;
+    }
+
+    const wStatus = getStatus(w, std.w);
+    const hStatus = getStatus(h, std.h);
+
+    const sexText = sex === "boy" ? "เพศชาย" : "เพศหญิง";
+    const ageText = document.getElementById('age').options[document.getElementById('age').selectedIndex].text;
+
+    resultEl.style.display = 'block';
+    resultEl.innerHTML = `
+      <strong>ผลประเมิน</strong><br>
+      ลูก${sexText} อายุ ${ageText}<br>
+      น้ำหนัก ${w.toFixed(1)} กก. → <strong>${wStatus}</strong> 
+      (เกณฑ์ ${std.w[0]}–${std.w[1]} กก.)<br>
+      ส่วนสูง ${h.toFixed(1)} ซม. → <strong>${hStatus}</strong> 
+      (เกณฑ์ ${std.h[0]}–${std.h[1]} ซม.)
+    `;
+  }
+</script>
+
+</body>
+</html>
